@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="eatGPT helps Hong Kong shoppers compare sample Wellcome and Market Place prices, keep a list, and find a nearby meal." />
+  <title>eatGPT · Grocery compare and restaurant finder</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%231f7a4d'/><text x='32' y='44' text-anchor='middle' font-size='36' fill='white' font-family='Georgia,serif'>e</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#groceries">
+        <span class="brand-mark" aria-hidden="true">e</span>
+        <span>
+          <strong>eatGPT</strong>
+          <small data-i18n="tagline">香港買餸同搵食</small>
+        </span>
+      </a>
+      <nav class="tabs" aria-label="eatGPT">
+        <button type="button" class="tab is-active" data-view="groceries" data-i18n="navGrocery">雜貨</button>
+        <button type="button" class="tab" data-view="ask" data-i18n="navAsk">問一問</button>
+        <button type="button" class="tab" data-view="list" data-i18n="navList">清單</button>
+        <button type="button" class="tab" data-view="restaurants" data-i18n="navFood">餐廳</button>
+      </nav>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" id="lang-zh" aria-pressed="true">繁</button>
+        <button type="button" id="lang-en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="sample-banner" id="sample-banner"></p>
+
+    <section class="view is-active" id="view-groceries">
+      <div class="hero">
+        <p class="eyebrow" data-i18n="groceryEyebrow">惠康 vs Market Place</p>
+        <h1 data-i18n="groceryTitle">今日想買咩？睇吓邊間平啲</h1>
+        <form class="search" id="grocery-form" role="search">
+          <label class="vh" for="grocery-q" data-i18n="searchGrocery">搜尋貨品</label>
+          <input id="grocery-q" type="search" autocomplete="off" />
+          <button type="submit" data-i18n="searchBtn">搜尋</button>
+        </form>
+        <div class="chips">
+          <button type="button" class="chip" data-query="牛奶" data-i18n="chipMilk">牛奶</button>
+          <button type="button" class="chip" data-query="白米" data-i18n="chipRice">白米</button>
+          <button type="button" class="chip" data-query="雞蛋" data-i18n="chipEggs">雞蛋</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label>
+          <span data-i18n="category">類別</span>
+          <select id="category"></select>
+        </label>
+        <label>
+          <span data-i18n="sort">排序</span>
+          <select id="sort">
+            <option value="save" data-i18n="sortSave">差額由大至小</option>
+            <option value="name" data-i18n="sortName">名稱</option>
+            <option value="wellcome" data-i18n="sortWellcome">惠康價錢</option>
+            <option value="marketplace" data-i18n="sortMarket">Market Place 價錢</option>
+          </select>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="unequal" />
+          <span data-i18n="unequal">只顯示價錢不同</span>
+        </label>
+      </div>
+      <p class="count" id="grocery-count"></p>
+      <div class="cards" id="grocery-cards"></div>
+    </section>
+
+    <section class="view" id="view-ask" hidden>
+      <div class="hero">
+        <p class="eyebrow" data-i18n="askEyebrow">用日常說話問</p>
+        <h1 data-i18n="askTitle">牛奶最平喺邊度？</h1>
+        <form class="search" id="ask-form" role="search">
+          <label class="vh" for="ask-q" data-i18n="askLabel">提問</label>
+          <input id="ask-q" type="search" autocomplete="off" />
+          <button type="submit" data-i18n="askBtn">問</button>
+        </form>
+      </div>
+      <div class="answer" id="ask-answer" hidden></div>
+    </section>
+
+    <section class="view" id="view-list" hidden>
+      <div class="hero compact">
+        <p class="eyebrow" data-i18n="listEyebrow">今次買餸</p>
+        <h1 data-i18n="listTitle">購物清單</h1>
+        <p data-i18n="listHelp">加入貨品後，比較全單去惠康、Market Place，或者每樣揀平嗰間。</p>
+      </div>
+      <div class="totals" id="list-totals"></div>
+      <div class="cards" id="list-cards"></div>
+    </section>
+
+    <section class="view" id="view-restaurants" hidden>
+      <div class="hero">
+        <p class="eyebrow" data-i18n="foodEyebrow">今日想食咩？</p>
+        <h1 data-i18n="foodTitle">附近餐廳同飲品店</h1>
+        <form class="search" id="food-form" role="search">
+          <label class="vh" for="food-q" data-i18n="searchFood">搜尋菜式或餐廳</label>
+          <input id="food-q" type="search" autocomplete="off" />
+          <button type="submit" data-i18n="searchBtn">搜尋</button>
+        </form>
+        <div class="chips">
+          <button type="button" class="chip" data-food="豬扒飯" data-i18n="chipPork">豬扒飯</button>
+          <button type="button" class="chip" data-food="飲茶" data-i18n="chipTea">飲茶</button>
+          <button type="button" class="chip intent" data-intent="healthy" data-i18n="chipHealthy">較健康</button>
+          <button type="button" class="chip intent" data-intent="drinks" data-i18n="chipDrinks">飲品店</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label>
+          <span data-i18n="district">地區</span>
+          <select id="district"></select>
+        </label>
+      </div>
+      <p class="count" id="food-count"></p>
+      <div class="cards" id="food-cards"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-i18n="footer">eatGPT 示範應用。價錢請向零售商確認。即時惠康與 Market Place 比較見 eatgpt.org。</p>
+    <p><a href="https://eatgpt.org/">eatgpt.org</a></p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
